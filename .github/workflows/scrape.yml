@@ -1,0 +1,54 @@
+name: Scrape City Events
+
+on:
+  schedule:
+    - cron: '0 3 1 * *'  # 3AM UTC, 1st of every month
+  workflow_dispatch:       # manual trigger
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4
+
+      - name: Download source files
+        run: |
+          curl -L "https://raw.githubusercontent.com/missionmischief/city-events/main/uszips.csv" -o uszips.csv || true
+          curl -L "https://raw.githubusercontent.com/missionmischief/city-events/main/UScityURL.csv" -o UScityURL.csv || true
+
+      - name: Clean previous run outputs
+        run: |
+          rm -f city_events.csv city_events_clean.csv city_events_no_signal.csv
+          rm -f sitemap_status.csv sitemap_urls_events.csv sitemap_urls_legal.csv
+
+      - name: Phase 1 — Check sitemaps
+        run: python phase1_check_sitemaps.py
+
+      - name: Phase 2 — Parse sitemaps
+        run: python phase2_parse_sitemaps.py
+
+      - name: Phase 3 — Scrape events
+        run: python phase3_scrape_events.py
+
+      - name: Clean events
+        run: python clean_events.py
+
+      - name: Transform to events.json
+        run: python transform_events.py
+
+      - name: Commit and push events.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/events.json
+          git diff --staged --quiet || git commit -m "chore: monthly event refresh $(date +'%Y-%m')"
+          git push

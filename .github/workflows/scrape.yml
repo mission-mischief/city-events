@@ -22,8 +22,8 @@ jobs:
 
       - name: Download source files
         run: |
-          curl -L "https://raw.githubusercontent.com/missionmischief/city-events/main/uszips.csv" -o uszips.csv || true
-          curl -L "https://raw.githubusercontent.com/missionmischief/city-events/main/UScityURL.csv" -o UScityURL.csv || true
+          curl -L "https://github.com/mission-mischief/city-events/releases/download/v1.0-source-data/uszips.csv" -o uszips.csv
+          curl -L "https://github.com/mission-mischief/city-events/releases/download/v1.0-source-data/UScityURL.csv" -o UScityURL.csv
 
       - name: Clean previous run outputs
         run: |

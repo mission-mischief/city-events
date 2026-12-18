@@ -1,6 +1,6 @@
 """
 Clean city_events.csv — filter noise before transform.
-Drops: rows where name contains 'meeting' or 'cancel(l)ed'
+Drops: rows where name contains 'meeting', 'cancel(l)ed', or board governance terms
 Input:  city_events.csv
 Output: city_events_clean.csv
 """
@@ -11,7 +11,16 @@ import re
 INPUT  = 'city_events.csv'
 OUTPUT = 'city_events_clean.csv'
 
-DROP = re.compile(r'\bmeeting\b|\bcancell?ed\b', re.IGNORECASE)
+DROP = re.compile(
+    r'\bmeeting\b'
+    r'|\bcancell?ed\b'
+    r'|\bboard of\b'
+    r'|\badvisory board\b'
+    r'|\bzoning board\b'
+    r'|\bplanning board\b'
+    r'|\bboard of trustees\b',
+    re.IGNORECASE
+)
 
 with open(INPUT, newline='', encoding='utf-8') as fin, \
      open(OUTPUT, 'w', newline='', encoding='utf-8') as fout:
@@ -29,5 +38,5 @@ with open(INPUT, newline='', encoding='utf-8') as fin, \
 
 dropped = total - kept
 print(f"Input:   {total:,}")
-print(f"Dropped: {dropped:,}  (meeting: ~4,946 | canceled: ~1,061 | overlap deduped)")
+print(f"Dropped: {dropped:,}  (meeting | canceled | board governance terms)")
 print(f"Output:  {kept:,}  -> {OUTPUT}")

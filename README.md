@@ -4,6 +4,8 @@ Scrapes US municipal government calendar pages for free community events and pub
 
 **Live endpoint:** `https://mission-mischief.github.io/city-events/data/events.json`
 
+**Records:** <!-- RECORD_COUNT_START -->0<!-- RECORD_COUNT_END -->
+
 ---
 
 ## What it does
@@ -22,20 +24,46 @@ Scrapes US municipal government calendar pages for free community events and pub
 ```json
 {
   "id": "evt_1600000US2079000_00042",
+  "name": "Free Summer Concert",
+  "type": "event",
+  "subtype": "city_event",
   "city": "Wichita",
   "state": "Kansas",
   "lat": 37.692625,
   "lng": -97.327371,
-  "name": "Free Summer Concert",
   "startDate": "2025-07-04T18:00:00",
   "endDate": null,
-  "location": "O.J. Watson Park 3022 S McLean Blvd Wichita KS 67217",
   "address": "3022 S McLean Blvd Wichita KS 67217",
   "maps_url": "https://www.google.com/maps/search/?api=1&query=3022+S+McLean+Blvd+Wichita+KS+67217",
   "event_url": "https://www.wichita.gov/calendar/event/123",
-  "source": "city_calendar"
+  "hasEvents": false,
+  "lastUpdated": null
 }
 ```
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | string | `evt_{GEOID}_{index}` |
+| `name` | string | Event title |
+| `type` | string | Always `"event"` |
+| `subtype` | string | Always `"city_event"` |
+| `city` | string | Municipality name |
+| `state` | string | Full state name |
+| `lat` | number | City centroid |
+| `lng` | number | City centroid |
+| `startDate` | string | ISO 8601 |
+| `endDate` | string\|null | ISO 8601 or null |
+| `address` | string\|null | Street address extracted from location |
+| `maps_url` | string\|null | Google Maps deep link |
+| `event_url` | string\|null | Source event page |
+| `hasEvents` | boolean | Always `false` — record IS the event |
+| `lastUpdated` | null | Reserved |
+
+---
+
+## Refresh schedule
+
+Runs on the 1st of every month at 3AM UTC via GitHub Actions. Can also be triggered manually via `workflow_dispatch`.
 
 ---
 

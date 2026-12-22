@@ -78,19 +78,21 @@ def main():
             addr     = extract_address(row['location'])
 
             events.append({
-                'id':           f"evt_{row['GEOID']}_{i:05d}",
-                'city':         row['MUNICIPALITY'],
-                'state':        row['STATE'],
-                'lat':          lat,
-                'lng':          lng,
-                'name':         row['name'].strip(),
-                'startDate':    row['startDate'].strip(),
-                'endDate':      row['endDate'].strip() or None,
-                'location':     row['location'].strip() or None,
-                'address':      addr or None,
-                'maps_url':     maps_url(addr) if addr else None,
-                'event_url':    row['event_url'].strip() or None,
-                'source':       'city_calendar',
+                'id':        f"evt_{row['GEOID']}_{i:05d}",
+                'name':      row['name'].strip(),
+                'type':      'event',
+                'subtype':   'city_event',
+                'city':      row['MUNICIPALITY'],
+                'state':     row['STATE'],
+                'lat':       lat,
+                'lng':       lng,
+                'startDate': row['startDate'].strip(),
+                'endDate':   row['endDate'].strip() or None,
+                'address':   addr or None,
+                'maps_url':  maps_url(addr) if addr else None,
+                'event_url': row['event_url'].strip() or None,
+                'hasEvents': False,
+                'lastUpdated': None,
             })
 
     os.makedirs('data', exist_ok=True)

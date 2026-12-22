@@ -45,10 +45,15 @@ jobs:
       - name: Transform to events.json
         run: python transform_events.py
 
-      - name: Commit and push events.json
+      - name: Update README count
+        run: |
+          COUNT=$(python -c "import json; data=json.load(open('data/events.json')); print(len(data))")
+          sed -i "s/<!-- RECORD_COUNT_START -->[0-9,]*<!-- RECORD_COUNT_END -->/<!-- RECORD_COUNT_START -->${COUNT}<!-- RECORD_COUNT_END -->/" README.md
+
+      - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/events.json
+          git add data/events.json README.md
           git diff --staged --quiet || git commit -m "chore: monthly event refresh $(date +'%Y-%m')"
           git push

@@ -20,12 +20,7 @@ jobs:
       - name: Install dependencies
         run: pip install requests beautifulsoup4
 
-      - name: Download source files
-        run: |
-          curl -L "https://github.com/mission-mischief/city-events/releases/download/v1.0-source-data/uszips.csv" -o uszips.csv
-          curl -L "https://github.com/mission-mischief/city-events/releases/download/v1.0-source-data/UScityURL.csv" -o UScityURL.csv
 
-      - name: Clean previous run outputs
         run: |
           rm -f city_events.csv city_events_clean.csv city_events_no_signal.csv
           rm -f sitemap_status.csv sitemap_urls_events.csv sitemap_urls_legal.csv

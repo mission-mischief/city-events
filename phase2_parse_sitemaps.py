@@ -101,7 +101,7 @@ def main():
 
     done_events = already_done(EVENTS_FILE)
     done_legal = already_done(LEGAL_FILE)
-    done = done_events & done_legal
+    done = done_events | done_legal
 
     events_exists = len(done_events) > 0
     legal_exists = len(done_legal) > 0

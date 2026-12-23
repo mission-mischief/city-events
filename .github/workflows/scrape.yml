@@ -23,13 +23,19 @@ jobs:
       - name: Clean previous run outputs
         run: |
           rm -f city_events.csv city_events_clean.csv city_events_no_signal.csv
-          rm -f sitemap_urls_events.csv sitemap_urls_legal.csv
 
       # Phase 1 (sitemap discovery) is run locally — sitemap_status.csv is committed to the repo.
       # Do NOT delete it above. The workflow starts at phase 2.
 
       - name: Phase 2 — Parse sitemaps
         run: python phase2_parse_sitemaps.py
+
+      - name: Commit phase 2 checkpoint
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add sitemap_urls_events.csv sitemap_urls_legal.csv
+          git diff --staged --quiet || git commit -m "chore: phase2 checkpoint $(date +'%Y-%m-%d %H:%M')" && git push
 
       - name: Phase 3 — Scrape events
         run: python phase3_scrape_events.py

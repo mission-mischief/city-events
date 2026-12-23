@@ -1,6 +1,6 @@
 # city-events
 
-Scrapes US municipal government calendar pages for free community events and publishes the results as a flat JSON file served via GitHub Pages.
+Aggregator for the Mission Mischief city events pipeline. Merges scraped event data from 4 feeder repos, transforms it, and publishes a flat JSON file via GitHub Pages.
 
 **Live endpoint:** `https://mission-mischief.github.io/city-events/data/events.json`
 
@@ -8,14 +8,34 @@ Scrapes US municipal government calendar pages for free community events and pub
 
 ---
 
-## What it does
+## Architecture
 
-1. Checks sitemaps across ~13,700 US city websites for calendar URLs
-2. Scrapes those calendar pages for structured event data (microdata + ld+json)
-3. Filters out meetings, canceled events, and governance board entries
-4. Joins city centroid coordinates so events can be filtered by player radius
-5. Builds a `maps_url` for each event so players can navigate directly from the app
-6. Publishes `data/events.json` — refreshed automatically on the 1st of every month
+Scraping is split across 4 feeder repos by state to stay within GitHub Actions' 6-hour limit. Each feeder runs in parallel, scrapes its slice of ~13,700 US city websites, and commits `city_events_clean.csv`. This repo fetches all 4, merges them, and publishes `events.json`.
+
+| Repo | States | Cities |
+|---|---|---|
+| `city-events-1` | TX, IL, PA, CT, DE, ME, RI, VT, NH, NV | ~2,672 |
+| `city-events-2` | MN, WI, IA, OH, KS, IN, MI, MA | ~3,649 |
+| `city-events-3` | NY, NC, MO, FL, GA, CA, NJ, WA, NE | ~3,591 |
+| `city-events-4` | AL, AK, AZ, AR, CO, ID, KY, LA, MD, MS, MT, NM, ND, OK, OR, SC, SD, TN, UT, VA, WV, WY | ~3,810 |
+
+---
+
+## Schedule
+
+- **Feeders** — run every other Monday at 3AM UTC
+- **Aggregator** — runs every other Monday at 11AM UTC (after feeders finish)
+
+---
+
+## What the aggregator does
+
+1. Fetches `city_events_clean.csv` from all 4 feeder repos via raw GitHub URLs
+2. Merges into a single dataset
+3. Joins city centroid lat/lng from `uszips.csv`
+4. Extracts street address and builds a Google Maps deep link per event
+5. Publishes `data/events.json`
+6. Updates README record count
 
 ---
 
@@ -53,17 +73,11 @@ Scrapes US municipal government calendar pages for free community events and pub
 | `lng` | number | City centroid |
 | `startDate` | string | ISO 8601 |
 | `endDate` | string\|null | ISO 8601 or null |
-| `address` | string\|null | Street address extracted from location |
+| `address` | string\|null | Street address extracted from location field |
 | `maps_url` | string\|null | Google Maps deep link |
 | `event_url` | string\|null | Source event page |
 | `hasEvents` | boolean | Always `false` — record IS the event |
 | `lastUpdated` | null | Reserved |
-
----
-
-## Refresh schedule
-
-Runs on the 1st of every month at 3AM UTC via GitHub Actions. Can also be triggered manually via `workflow_dispatch`.
 
 ---
 

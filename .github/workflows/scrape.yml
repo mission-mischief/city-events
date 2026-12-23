@@ -2,13 +2,13 @@ name: Scrape City Events
 
 on:
   schedule:
-    - cron: '0 3 * * 1/2'  # 3AM UTC, every other Monday
-  workflow_dispatch:         # manual trigger
+    - cron: '0 11 * * 1/2'  # 11AM UTC, every other Monday — after feeders finish
+  workflow_dispatch:
 
 jobs:
-  scrape:
+  aggregate:
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 30
 
     steps:
       - uses: actions/checkout@v4
@@ -17,31 +17,39 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install dependencies
-        run: pip install requests beautifulsoup4
-
-      - name: Clean previous run outputs
+      - name: Fetch city_events_clean.csv from all 4 shards
         run: |
-          rm -f city_events.csv city_events_clean.csv city_events_no_signal.csv
+          curl -fL "https://raw.githubusercontent.com/mission-mischief/city-events-1/main/city_events_clean.csv" -o shard1.csv
+          curl -fL "https://raw.githubusercontent.com/mission-mischief/city-events-2/main/city_events_clean.csv" -o shard2.csv
+          curl -fL "https://raw.githubusercontent.com/mission-mischief/city-events-3/main/city_events_clean.csv" -o shard3.csv
+          curl -fL "https://raw.githubusercontent.com/mission-mischief/city-events-4/main/city_events_clean.csv" -o shard4.csv
 
-      # Phase 1 (sitemap discovery) is run locally — sitemap_status.csv is committed to the repo.
-      # Do NOT delete it above. The workflow starts at phase 2.
-
-      - name: Phase 2 — Parse sitemaps
-        run: python phase2_parse_sitemaps.py
-
-      - name: Commit phase 2 checkpoint
+      - name: Merge shards into city_events_clean.csv
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add sitemap_urls_events.csv sitemap_urls_legal.csv
-          git diff --staged --quiet || git commit -m "chore: phase2 checkpoint $(date +'%Y-%m-%d %H:%M')" && git push
+          python -c "
+          import csv, sys
 
-      - name: Phase 3 — Scrape events
-        run: python phase3_scrape_events.py
+          shards = ['shard1.csv', 'shard2.csv', 'shard3.csv', 'shard4.csv']
+          rows = []
+          fieldnames = None
+          for path in shards:
+              try:
+                  with open(path, newline='', encoding='utf-8') as f:
+                      reader = csv.DictReader(f)
+                      if fieldnames is None:
+                          fieldnames = reader.fieldnames
+                      for row in reader:
+                          rows.append(row)
+              except Exception as e:
+                  print(f'WARNING: could not read {path}: {e}', file=sys.stderr)
 
-      - name: Clean events
-        run: python clean_events.py
+          with open('city_events_clean.csv', 'w', newline='', encoding='utf-8') as f:
+              writer = csv.DictWriter(f, fieldnames=fieldnames)
+              writer.writeheader()
+              writer.writerows(rows)
+
+          print(f'Merged {len(rows)} rows from {len(shards)} shards')
+          "
 
       - name: Transform to events.json
         run: python transform_events.py
@@ -56,5 +64,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/events.json README.md
-          git diff --staged --quiet || git commit -m "chore: monthly event refresh $(date +'%Y-%m')"
+          git diff --staged --quiet || git commit -m "chore: event refresh $(date +'%Y-%m')"
           git push

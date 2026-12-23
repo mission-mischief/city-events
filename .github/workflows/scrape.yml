@@ -2,8 +2,8 @@ name: Scrape City Events
 
 on:
   schedule:
-    - cron: '0 3 1 * *'  # 3AM UTC, 1st of every month
-  workflow_dispatch:       # manual trigger
+    - cron: '0 3 * * 1/2'  # 3AM UTC, every other Monday
+  workflow_dispatch:         # manual trigger
 
 jobs:
   scrape:
@@ -23,10 +23,10 @@ jobs:
       - name: Clean previous run outputs
         run: |
           rm -f city_events.csv city_events_clean.csv city_events_no_signal.csv
-          rm -f sitemap_status.csv sitemap_urls_events.csv sitemap_urls_legal.csv
+          rm -f sitemap_urls_events.csv sitemap_urls_legal.csv
 
-      - name: Phase 1 — Check sitemaps
-        run: python phase1_check_sitemaps.py
+      # Phase 1 (sitemap discovery) is run locally — sitemap_status.csv is committed to the repo.
+      # Do NOT delete it above. The workflow starts at phase 2.
 
       - name: Phase 2 — Parse sitemaps
         run: python phase2_parse_sitemaps.py

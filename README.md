@@ -4,7 +4,7 @@ Aggregator for the Mission Mischief city events pipeline. Merges scraped event d
 
 **Live endpoint:** `https://mission-mischief.github.io/city-events/data/events.json`
 
-**Records:** <!-- RECORD_COUNT_START -->14254<!-- RECORD_COUNT_END -->
+**Records:** <!-- RECORD_COUNT_START -->26341<!-- RECORD_COUNT_END -->
 
 ---
 
